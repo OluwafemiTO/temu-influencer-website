@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'home_page.dart';
 import 'shopping_page.dart';
+import 'theme.dart';
 
 void main() {
   runApp(const GatewayFindsApp());
@@ -12,14 +13,9 @@ class GatewayFindsApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Gateway Finds',
+      title: 'Gateway Finds — Curated Temu Deals',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        fontFamily: 'Inter',
-        colorSchemeSeed: const Color(0xFF6C63FF),
-        scaffoldBackgroundColor: const Color(0xFFF8F8FC),
-        useMaterial3: true,
-      ),
+      theme: buildAppTheme(),
       routes: {
         '/': (context) => const HomePage(),
         '/shop': (context) => const ShoppingPage(),
