@@ -1,7 +1,11 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'pixel_tracker.dart';
 import 'responsive.dart';
 import 'theme.dart';
+import 'package:marquee/marquee.dart';
+import 'package:flutter/foundation.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -34,15 +38,79 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  
   @override
   Widget build(BuildContext context) {
-    // TODO: Facebook Pixel / TikTok Pixel / Meta Pixel PageView event fires here later
-
+    PixelTracker.fireEvent('PageView');
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
           children: [
-            _buildNavBar(context),
+            // The Moving Text Box and Tiny Logo
+            Container(
+              height: 40,
+              width: double.infinity,
+              color: Colors.transparent, 
+              margin: const EdgeInsets.only(top: 10), // A little breathing room at the top
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // The Tiny Blended Logo
+                  Padding(
+                    padding: const EdgeInsets.only(left: 10.0),
+                    child: ClipOval(
+                      child: Image.asset(
+                        'assets/images/logo.webp',
+                        width: 24,
+                        height: 24,
+                        fit: BoxFit.contain,
+                        // SAFETY NET: If the image fails, show a tiny icon instead of crashing
+                        errorBuilder: (context, error, stackTrace) => 
+                            const Icon(Icons.shopping_bag, size: 24, color: Colors.blueAccent),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10), // Clean gap
+
+                  // The Moving Text Box
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () async {
+                        PixelTracker.fireEvent('Lead'); 
+                        
+                        String storeLink = 'https://jointrybe.com';
+                        if (defaultTargetPlatform == TargetPlatform.iOS) {
+                          storeLink = 'https://apps.apple.com/us/app/trybe-creators/id6759299465';
+                        } else if (defaultTargetPlatform == TargetPlatform.android) {
+                          storeLink = 'https://play.google.com/store/apps/details?id=com.trybe.creator.app&hl=en';
+                        }
+
+                        final Uri url = Uri.parse(storeLink);
+                        if (await canLaunchUrl(url)) {
+                          await launchUrl(url, mode: LaunchMode.externalApplication);
+                        }
+                      },
+                      child: Marquee(
+                        text: 'Are you an influencer? 🚀 Create your own personalized storefront and monetize your style. Click here to get the Trybe app!',
+                        style: const TextStyle(
+                          fontSize: 16, 
+                          fontWeight: FontWeight.w600, 
+                          color: Colors.black, 
+                        ),
+                        scrollAxis: Axis.horizontal,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        blankSpace: 100.0, 
+                        velocity: 40.0, 
+                        startPadding: 10.0,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            
+            _buildNavBar(context), //
             _buildHero(context),
             _buildTrustStrip(context),
             _buildHowItWorks(context),
@@ -52,6 +120,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       ),
     );
   }
+    
+
 
   // ─── NavBar ──────────────────────────────────────────────────────────────────
 
@@ -69,59 +139,64 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           bottom: BorderSide(color: AppColors.glassBorder, width: 0.5),
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Logo
-          Row(
-            children: [
-              ShaderMask(
-                shaderCallback: (bounds) =>
-                    AppGradients.buttonGradient.createShader(bounds),
-                child: const Icon(
-                  Icons.shopping_bag_outlined,
-                  size: 28,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(width: 10),
-              ShaderMask(
-                shaderCallback: (bounds) =>
-                    AppGradients.buttonGradient.createShader(bounds),
-                child: Text(
-                  'Gateway Finds',
-                  style: AppTextStyles.heading3.copyWith(
-                    color: Colors.white,
-                    fontSize: 22,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal, // This allows it to swipe left/right on small screens!
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            // Logo
+            SingleChildScrollView(
+              child: Row(
+                children: [
+                  ShaderMask(
+                    shaderCallback: (bounds) =>
+                        AppGradients.buttonGradient.createShader(bounds),
+                    child: const Icon(
+                      Icons.shopping_bag_outlined,
+                      size: 28,
+                      color: Colors.white,
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 10),
+                  ShaderMask(
+                    shaderCallback: (bounds) =>
+                        AppGradients.buttonGradient.createShader(bounds),
+                    child: Text(
+                      'Gateway Finds',
+                      style: AppTextStyles.heading3.copyWith(
+                        color: Colors.white,
+                        fontSize: 22,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-
-          // Nav links / mobile menu
-          if (isMobile)
-            IconButton(
-              icon: const Icon(Icons.menu, color: AppColors.textPrimary),
-              onPressed: () => _openMobileMenu(context),
-            )
-          else
-            Row(
-              children: [
-                _NavLink(label: 'All Finds'),
-                _NavLink(label: 'Tech'),
-                _NavLink(label: 'Fashion'),
-                _NavLink(label: 'Home'),
-                _NavLink(label: 'How It Works'),
-                _NavLink(label: 'About'),
-                const SizedBox(width: 20),
-                _GradientButton(
-                  label: 'Shop Temu Now  🔥',
-                  onPressed: () => Navigator.pushNamed(context, '/shop'),
-                ),
-              ],
             ),
-        ],
+        
+            // Nav links / mobile menu
+            if (isMobile)
+              IconButton(
+                icon: const Icon(Icons.menu, color: AppColors.textPrimary),
+                onPressed: () => _openMobileMenu(context),
+              )
+            else
+              Row(
+                children: [
+                  _NavLink(label: 'All Finds'),
+                  _NavLink(label: 'Tech'),
+                  _NavLink(label: 'Fashion'),
+                  _NavLink(label: 'Home'),
+                  _NavLink(label: 'How It Works'),
+                  _NavLink(label: 'About'),
+                  const SizedBox(width: 20),
+                  _GradientButton(
+                    label: 'Shop Temu Now  🔥',
+                    onPressed: () => Navigator.pushNamed(context, '/shop'),
+                  ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

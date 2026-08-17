@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'pixel_tracker.dart';
 import 'responsive.dart';
 import 'product.dart';
 import 'theme.dart';
@@ -26,7 +27,7 @@ class _ShoppingPageState extends State<ShoppingPage> {
             .toList();
 
   Future<void> _handleProductTap(Product product) async {
-    // TODO: fire pixel "click"/"lead" event here later (FB / TikTok / Meta)
+    PixelTracker.fireEvent('Lead');
     final uri = Uri.parse(product.temuLink);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, webOnlyWindowName: '_blank');
@@ -35,8 +36,7 @@ class _ShoppingPageState extends State<ShoppingPage> {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Facebook Pixel / TikTok Pixel / Meta Pixel PageView event fires here later
-
+    PixelTracker.fireEvent('PageView');
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -153,7 +153,7 @@ class _ShoppingPageState extends State<ShoppingPage> {
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: 16,
             mainAxisSpacing: 16,
-            childAspectRatio: 0.72,
+            childAspectRatio: 0.60,
           ),
           itemCount: filteredProducts.length,
           itemBuilder: (context, index) {
@@ -253,6 +253,7 @@ class _ProductCardState extends State<_ProductCard> {
   bool _hovered = false;
 
   @override
+ @override
   Widget build(BuildContext context) {
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
@@ -283,13 +284,12 @@ class _ProductCardState extends State<_ProductCard> {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              // Image
+              // Image Section (Balanced ratio)
               Expanded(
-                flex: 3,
+                flex: 2, // Changed from 3 to 2 to give text more room
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    // Placeholder background while image loads
                     Container(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -310,7 +310,6 @@ class _ProductCardState extends State<_ProductCard> {
                         ),
                       ),
                     ),
-                    // Product image from local assets
                     Image.asset(
                       widget.product.imageUrl,
                       fit: BoxFit.cover,
@@ -327,8 +326,6 @@ class _ProductCardState extends State<_ProductCard> {
                         );
                       },
                     ),
-
-                    // Emoji badge
                     Positioned(
                       top: 10,
                       left: 10,
@@ -354,27 +351,27 @@ class _ProductCardState extends State<_ProductCard> {
                 ),
               ),
 
-              // Info section
+              // Info section (Expanded with layout protection)
               Expanded(
-                flex: 2,
+                flex: 3, // Increased to give plenty of space for text and button
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(12),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
                         widget.product.name,
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodyBold.copyWith(fontSize: 14),
+                        style: AppTextStyles.bodyBold.copyWith(fontSize: 13),
                       ),
-                      const SizedBox(height: 4),
                       // Category tag
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
-                          vertical: 4,
+                          vertical: 3,
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.electricPurple.withAlpha(12),
@@ -389,13 +386,12 @@ class _ProductCardState extends State<_ProductCard> {
                           ),
                         ),
                       ),
-                      const Spacer(),
                       // View deal CTA
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 250),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
+                          horizontal: 12,
+                          vertical: 6,
                         ),
                         decoration: BoxDecoration(
                           gradient:
@@ -416,13 +412,13 @@ class _ProductCardState extends State<_ProductCard> {
                                     ? Colors.white
                                     : AppColors.textSecondary,
                                 fontWeight: FontWeight.w600,
-                                fontSize: 12,
+                                fontSize: 11,
                               ),
                             ),
                             const SizedBox(width: 4),
                             Icon(
                               Icons.arrow_forward_rounded,
-                              size: 14,
+                              size: 13,
                               color: _hovered
                                   ? Colors.white
                                   : AppColors.textSecondary,
